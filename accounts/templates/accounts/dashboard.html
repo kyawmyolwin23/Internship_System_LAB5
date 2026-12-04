@@ -1,0 +1,136 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Dashboard - {{ role }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Dashboard</h2>
+    <p>Welcome, <strong>{{ user.username }}</strong> | Active Role: <strong>{{ role }}</strong></p>
+</div>
+
+{% if role == 'Student' %}
+<div class="card">
+    <h3>Submit New Internship Request</h3>
+    <form method="post" action="{% url 'create_internship_request' %}">
+        {% csrf_token %}
+        {{ request_form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>My Internship Requests</h3>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Company</th><th>Position</th><th>Status</th><th>Submitted</th></tr>
+        </thead>
+        <tbody>
+            {% for req in my_requests %}
+            <tr>
+                <td>#{{ req.id }}</td>
+                <td>{{ req.company_name }}</td>
+                <td>{{ req.position }}</td>
+                <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                <td>{{ req.created_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">No internship requests submitted yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% elif role == 'Lecturer' %}
+<div class="card">
+    <h3>Lecturer Review Queue</h3>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Student</th><th>Student ID</th><th>Company</th><th>Position</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for req in review_queue %}
+            <tr>
+                <td>#{{ req.id }}</td>
+                <td>{{ req.student.username }}</td>
+                <td>{{ req.student.student_id|default:"-" }}</td>
+                <td>{{ req.company_name }}</td>
+                <td>{{ req.position }}</td>
+                <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                <td>
+                    <form method="post" action="{% url 'update_request_status' req.id 'Approved' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Approve</button>
+                    </form>
+                    <form method="post" action="{% url 'update_request_status' req.id 'Rejected' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Reject</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No internship requests in queue.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% elif role == 'Admin' %}
+<div class="card">
+    <h3>Admin Controls — User Directory</h3>
+    <p><a href="/admin/" class="btn btn-primary">Open Full Django Admin</a></p>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Username</th><th>Email</th><th>Student ID</th><th>Faculty</th><th>Groups</th></tr>
+        </thead>
+        <tbody>
+            {% for u in all_users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.username }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.student_id|default:"-" }}</td>
+                <td>{{ u.faculty|default:"-" }}</td>
+                <td>{% for g in u.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>All Internship Requests</h3>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Student</th><th>Company</th><th>Position</th><th>Status</th><th>Manage</th></tr>
+        </thead>
+        <tbody>
+            {% for req in all_requests %}
+            <tr>
+                <td>#{{ req.id }}</td>
+                <td>{{ req.student.username }}</td>
+                <td>{{ req.company_name }}</td>
+                <td>{{ req.position }}</td>
+                <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                <td>
+                    <form method="post" action="{% url 'update_request_status' req.id 'Approved' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">Approve</button>
+                    </form>
+                    <form method="post" action="{% url 'update_request_status' req.id 'Rejected' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Reject</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6">No internship requests found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="card">
+    <h3>No Role Assigned</h3>
+    <p>Ask an administrator to assign your account to the <strong>Student</strong>, <strong>Lecturer</strong>, or <strong>Admin</strong> group in Django Admin.</p>
+</div>
+{% endif %}
+{% endblock %}

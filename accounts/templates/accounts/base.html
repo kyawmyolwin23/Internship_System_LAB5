@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Internship Management System{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 0; color: #222; }
+        nav { background: #1e293b; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+        nav a { color: #e2e8f0; text-decoration: none; margin-left: 16px; font-weight: 600; }
+        nav a:hover { color: #fff; }
+        .container { max-width: 960px; margin: 28px auto; padding: 0 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+        .btn { display: inline-block; padding: 8px 14px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-secondary { background: #475569; color: #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .badge-Pending { background: #fef3c7; color: #92400e; }
+        .badge-Approved { background: #dcfce7; color: #166534; }
+        .badge-Rejected { background: #fee2e2; color: #991b1b; }
+        .msg { padding: 10px 14px; border-radius: 5px; margin-bottom: 14px; background: #e0f2fe; color: #075985; }
+        input, select { width: 100%; padding: 8px 10px; margin: 6px 0 14px; border: 1px solid #cbd5e1; border-radius: 5px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div><strong>Smart Internship System</strong></div>
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'profile' %}">Profile</a>
+                {% if user.is_superuser or role == 'Lecturer' %}
+                    <a href="{% url 'lecturer_dashboard' %}">Lecturer Panel</a>
+                {% endif %}
+                {% if user.is_staff %}
+                    <a href="/admin/">Admin</a>
+                {% endif %}
+                <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="msg">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

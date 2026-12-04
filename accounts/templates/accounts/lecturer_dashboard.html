@@ -1,0 +1,39 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Lecturer Dashboard{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Lecturer Evaluation Portal (/lecturer/)</h2>
+    <p>Restricted view accessible only to users in the <strong>Lecturer</strong> group or Superusers.</p>
+    <table>
+        <thead>
+            <tr><th>ID</th><th>Student</th><th>Student ID</th><th>Company</th><th>Position</th><th>Status</th><th>Decision</th></tr>
+        </thead>
+        <tbody>
+            {% for req in review_queue %}
+            <tr>
+                <td>#{{ req.id }}</td>
+                <td>{{ req.student.username }}</td>
+                <td>{{ req.student.student_id|default:"-" }}</td>
+                <td>{{ req.company_name }}</td>
+                <td>{{ req.position }}</td>
+                <td><span class="badge badge-{{ req.status }}">{{ req.status }}</span></td>
+                <td>
+                    <form method="post" action="{% url 'update_request_status' req.id 'Approved' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="lecturer_dashboard">
+                        <button type="submit" class="btn btn-success">Approve</button>
+                    </form>
+                    <form method="post" action="{% url 'update_request_status' req.id 'Rejected' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="lecturer_dashboard">
+                        <button type="submit" class="btn btn-danger">Reject</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No internship requests awaiting review.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

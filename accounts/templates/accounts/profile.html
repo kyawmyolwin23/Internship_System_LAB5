@@ -1,0 +1,19 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>User Profile</h2>
+    <table>
+        <tr><th>Username</th><td>{{ user.username }}</td></tr>
+        <tr><th>Full Name</th><td>{{ user.get_full_name|default:"-" }}</td></tr>
+        <tr><th>Email</th><td>{{ user.email|default:"-" }}</td></tr>
+        <tr><th>Student ID</th><td>{{ user.student_id|default:"-" }}</td></tr>
+        <tr><th>Faculty</th><td>{{ user.faculty|default:"-" }}</td></tr>
+        <tr><th>Assigned Role</th><td><strong>{{ role }}</strong></td></tr>
+        <tr><th>Django Groups</th><td>{% if groups %}{{ groups|join:", " }}{% else %}None{% endif %}</td></tr>
+    </table>
+    <div style="margin-top: 16px;">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
